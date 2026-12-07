@@ -98,6 +98,11 @@
   .com-name{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:1.15rem;margin-bottom:10px}
   .com-list{list-style:none;color:var(--grey);font-size:.95rem}
   .com-list li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--blue-dark);border-radius:50%;margin-right:10px;vertical-align:middle}
+  .thanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .tester{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+  .tester .av{width:48px;height:48px;border-radius:50%;background:var(--blue);color:var(--black);font-weight:700;font-size:1.2rem;display:grid;place-items:center;flex:none}
+  .tester .tn{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:1.02rem}
+  .tester .tr{color:var(--grey);font-size:.88rem}
   details{border-bottom:1px solid var(--line);padding:20px 0}
   summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:10px}
   summary::-webkit-details-marker{display:none}
@@ -165,7 +170,7 @@
   </div>
 </section>
 
-<section>
+<section id="saves">
   <div class="wrap">
     <h2 data-i18n="savesTitle"></h2>
     <p class="sub" data-i18n="savesSub"></p>
@@ -249,6 +254,17 @@
   </div>
 </section>
 
+<section id="thanks">
+  <div class="wrap">
+    <h2 data-i18n="thxTitle"></h2>
+    <p class="sub" data-i18n="thxSub"></p>
+    <div class="thanks">
+      <div class="tester"><span class="av">B</span><div><div class="tn">burakabc001</div><div class="tr" data-i18n="thxRole"></div></div></div>
+      <div class="tester"><span class="av">R</span><div><div class="tn">RaufLegend</div><div class="tr" data-i18n="thxRole"></div></div></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p class="disc" data-i18n="disc"></p>
@@ -292,7 +308,7 @@ const T = {
     size: "Size", arch: "Architecture",
     aboutTitle: "What it is",
     savesTitle: "Coins & saves",
-    savesSub: "Both games let you manage coins and save files straight from the home screen, without opening the game.",
+    savesSub: "Manage your coins and save files straight from the home screen, without opening the game.",
     img1: "Long-press the game icon until the options list appears, then tap <b>Coins &amp; saves</b>.",
     img2: "The manager opens: set your coins, export or import a save, or restore a backup. The game is closed and your current save is backed up before every change.",
     img1alt: "Game icon long-press menu with the Coins & saves option",
@@ -319,6 +335,9 @@ const T = {
     q3: "Does it work on iPhone?", a3: "No. This recomp is Android only.",
     q4: "Can I install both games?", a4: "Yes. Teeny Titans and Teeny Titans 2 are separate apps, so you can have both installed at the same time.",
     disc: "Unofficial, non-profit fan project made to preserve a game that is no longer available. Not affiliated with Warner Bros., Cartoon Network or Turner. Teeny Titans, Teen Titans Go! and all characters are trademarks of their respective owners.",
+    thxTitle: "Contributors",
+    thxSub: "A big thank you to the testers who helped find bugs and make these recomps better.",
+    thxRole: "Testing &amp; bug reports",
     madeBy: "Made by",
     locale: "en-GB"
   },
@@ -328,7 +347,7 @@ const T = {
     size: "Tamanho", arch: "Arquitetura",
     aboutTitle: "O que é",
     savesTitle: "Moedas e saves",
-    savesSub: "Nos dois jogos, podes gerir as moedas e os saves diretamente a partir do ecrã principal, sem abrir o jogo.",
+    savesSub: "Gere as moedas e os saves diretamente a partir do ecrã principal, sem abrir o jogo.",
     img1: "Mantém o ícone do jogo pressionado até aparecer a lista de opções e carrega em <b>Coins &amp; saves</b>.",
     img2: "Abre o gestor: define as moedas, exporta ou importa um save, ou repõe um backup. O jogo é fechado e o save atual é guardado em backup antes de cada alteração.",
     img1alt: "Menu do ícone do jogo com a opção Coins & saves",
@@ -355,6 +374,9 @@ const T = {
     q3: "Funciona no iPhone?", a3: "Não. Este recomp é só para Android.",
     q4: "Posso instalar os dois jogos?", a4: "Sim. O Teeny Titans e o Teeny Titans 2 são apps separadas, por isso podes ter os dois instalados ao mesmo tempo.",
     disc: "Projeto não oficial feito por fãs, sem fins lucrativos, para preservar um jogo que deixou de estar disponível. Sem qualquer ligação à Warner Bros., Cartoon Network ou Turner. Teeny Titans, Teen Titans Go! e as personagens são marcas dos respetivos donos.",
+    thxTitle: "Quem ajudou",
+    thxSub: "Um grande obrigado aos testers que ajudaram a encontrar bugs e a melhorar estes recomps.",
+    thxRole: "Testes e reporte de bugs",
     madeBy: "Feito por",
     locale: "pt-PT"
   }
@@ -464,6 +486,7 @@ function render(){
   $("btn-dl").href = g.mediafire;
   $("btn-itch").href = g.itch || "#";
   $("btn-itch").classList.toggle("hidden", !g.itch);
+  $("saves").classList.toggle("hidden", game !== "tt1");
 
   $("features").innerHTML = gt.features.map(([h,p]) => `<div class="feat"><h3>${h}</h3><p>${p}</p></div>`).join("");
   $("log-game").textContent = "· " + g.name;
