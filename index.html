@@ -37,6 +37,15 @@
     border-radius:999px;transition:transform .25s cubic-bezier(.4,0,.2,1)}
   .lang[data-lang="pt"] .knob{transform:translateX(100%)}
 
+  /* game switch */
+  .games{display:inline-flex;background:var(--off);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:34px}
+  .games button{background:none;border:none;font:inherit;font-weight:700;font-size:.92rem;color:var(--grey);
+    padding:10px 18px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s;display:inline-flex;align-items:center;gap:8px}
+  .games button:hover{color:var(--black)}
+  .games button.on{background:var(--black);color:var(--white)}
+  .games .new{font-size:.66rem;letter-spacing:1px;background:var(--blue);color:var(--black);padding:2px 7px;border-radius:999px}
+  .hidden{display:none !important}
+
   /* hero */
   .hero{padding:90px 0 100px}
   .pill{display:inline-block;font-size:.8rem;font-weight:500;color:var(--blue-dark);background:var(--blue-soft);
@@ -131,9 +140,14 @@
 
 <div class="hero">
   <div class="wrap">
+    <div class="games" id="games" role="tablist" aria-label="Game">
+      <button type="button" data-game="tt1" role="tab">Teeny Titans</button>
+      <button type="button" data-game="tt2" role="tab">Teeny Titans 2 <span class="new">NEW</span></button>
+    </div>
+    <br>
     <span class="pill" id="pill"></span>
-    <h1>Teeny Titans<span>Recomp</span></h1>
-    <p class="lead" data-i18n="lead"></p>
+    <h1><span id="h1-name" style="display:inline;color:inherit">Teeny Titans</span><span>Recomp</span></h1>
+    <p class="lead" data-g="lead"></p>
     <a class="btn btn-main" href="#download"><span data-i18n="ctaHero"></span> <span class="arrow">↓</span></a>
     <div class="meta">
       <span>Android <b id="meta-android"></b></span>
@@ -146,15 +160,8 @@
 <section>
   <div class="wrap">
     <h2 data-i18n="aboutTitle"></h2>
-    <p class="sub" data-i18n="aboutSub"></p>
-    <div class="features">
-      <div class="feat"><h3 data-i18n="f1t"></h3><p data-i18n="f1p"></p></div>
-      <div class="feat"><h3 data-i18n="f2t"></h3><p data-i18n="f2p"></p></div>
-      <div class="feat"><h3 data-i18n="f3t"></h3><p data-i18n="f3p"></p></div>
-      <div class="feat"><h3 data-i18n="f4t"></h3><p data-i18n="f4p"></p></div>
-      <div class="feat"><h3 data-i18n="f5t"></h3><p data-i18n="f5p"></p></div>
-      <div class="feat"><h3 data-i18n="f6t"></h3><p data-i18n="f6p"></p></div>
-    </div>
+    <p class="sub" data-g="aboutSub"></p>
+    <div class="features" id="features"></div>
   </div>
 </section>
 
@@ -190,7 +197,7 @@
 <section id="download">
   <div class="wrap">
     <h2>Download</h2>
-    <p class="sub" data-i18n="dlSub"></p>
+    <p class="sub" data-g="dlSub"></p>
     <div class="dl">
       <table>
         <tr><td data-i18n="version"></td><td class="mono" id="dl-version"></td></tr>
@@ -237,33 +244,8 @@
 
 <section>
   <div class="wrap">
-    <h2>Changelog</h2>
-    <div class="log">
-      <span class="v">v1.3</span><span class="d" data-date="2026-11-15"></span>
-      <ul>
-        <li data-i18n="l13a"></li>
-        <li data-i18n="l13b"></li>
-        <li data-i18n="l13c"></li>
-      </ul>
-      <span class="v">v1.2</span><span class="d" data-date="2026-11-14"></span>
-      <ul>
-        <li data-i18n="l12a"></li>
-        <li data-i18n="l12b"></li>
-      </ul>
-      <span class="v">v1.1</span><span class="d" data-date="2026-11-12"></span>
-      <ul>
-        <li data-i18n="l11a"></li>
-        <li data-i18n="l11b"></li>
-        <li data-i18n="l11c"></li>
-        <li data-i18n="l11d"></li>
-        <li data-i18n="l11e"></li>
-      </ul>
-      <span class="v">v1.0</span><span class="d" data-date="2026-11-11"></span>
-      <ul>
-        <li data-i18n="l10a"></li>
-        <li data-i18n="l10b"></li>
-      </ul>
-    </div>
+    <h2>Changelog <span id="log-game" style="color:var(--grey);font-weight:500;font-size:.6em;letter-spacing:0"></span></h2>
+    <div class="log" id="log"></div>
   </div>
 </section>
 
@@ -276,36 +258,41 @@
 
 <script>
 /* ===== EDITA SÓ ISTO ===== */
-const CONFIG = {
-  version:    "v1.3",
-  date:       "2026-11-15",
-  size:       "248 MB",
-  minAndroid: "8.0",
-  arch:       "arm64-v8a",
-  fileName:   "TeenyTitansRecomp.apk",
-  mediafire:  "https://www.mediafire.com/file/seov5kh2a05ft5z/TeenyTitansRecomp.apk/file",
-  itch:       "https://rodrigo350506.itch.io/teeny-titans-recomp",
-  reddit:     "https://www.reddit.com/r/TeenyTitansRecomp/"
+const GAMES = {
+  tt1: {
+    name:       "Teeny Titans",
+    version:    "v1.3",
+    date:       "2026-11-15",
+    size:       "248 MB",
+    minAndroid: "8.0",
+    arch:       "arm64-v8a",
+    fileName:   "TeenyTitansRecomp.apk",
+    mediafire:  "https://www.mediafire.com/file/seov5kh2a05ft5z/TeenyTitansRecomp.apk/file",
+    itch:       "https://rodrigo350506.itch.io/teeny-titans-recomp"
+  },
+  tt2: {
+    name:       "Teeny Titans 2",
+    version:    "v1.0",
+    date:       "2026-12-07",
+    size:       "440 MB",
+    minAndroid: "8.0",
+    arch:       "arm64-v8a",
+    fileName:   "TeenyTitans2Recomp.apk",
+    mediafire:  "https://www.mediafire.com/file/gjcn85f5q4tx3f4/TeenyTitans2Recomp.apk/file",
+    itch:       ""   // cola aqui o link do itch.io quando existir
+  }
 };
+const REDDIT = "https://www.reddit.com/r/TeenyTitansRecomp/";
 /* ========================= */
 
-const F = `<code>${CONFIG.fileName}</code>`;
 const T = {
   en: {
     pill: "Preservation project",
-    lead: "The figure-collecting battle game that vanished from the Play Store, recompiled so it opens and plays again on modern Android phones.",
     ctaHero: "Download APK",
     size: "Size", arch: "Architecture",
     aboutTitle: "What it is",
-    aboutSub: "The original release (1.2.7) was built for Android from almost a decade ago. On current phones it shows a black screen and closes right away. This project adapts the original game to today's systems.",
-    f1t: "Runs on modern Android", f1p: "Adapted to recent Android versions and 64-bit processors, with no more black screen on startup.",
-    f2t: "Team bonus unlocked", f2p: "The team bonus feature, disabled in the original game, is now turned on.",
-    f3t: "Works offline", f3p: "No reliance on servers that were shut down long ago.",
-    f4t: "Foldables & tablets", f4p: "Proper support for foldable phones and tablets, with no stretched or distorted images.",
-    f5t: "Cheat menu", f5p: "Unlock every figure and teleport, grab +200 coins, or speed up battles x2 or x3 without changing speed on the map.",
-    f6t: "Coins & saves manager", f6p: "Change your coins, export your save, import someone else's or restore a backup.",
     savesTitle: "Coins & saves",
-    savesSub: "Manage your coins and save files straight from the home screen, without opening the game.",
+    savesSub: "Both games let you manage coins and save files straight from the home screen, without opening the game.",
     img1: "Long-press the game icon until the options list appears, then tap <b>Coins &amp; saves</b>.",
     img2: "The manager opens: set your coins, export or import a save, or restore a backup. The game is closed and your current save is backed up before every change.",
     img1alt: "Game icon long-press menu with the Coins & saves option",
@@ -314,8 +301,7 @@ const T = {
     installSub: "If you have the old version installed, uninstall it first.",
     s1t: "Download the APK", s1p: "Tap the download button. On the MediaFire page, tap the blue <code>Download</code> button.",
     s2t: "Allow unknown sources", s2p: "When you open the file, Android asks for permission. Turn on <code>Install unknown apps</code> for your browser or file manager.",
-    s3t: "Install and play", s3p: `Open ${F} and tap <code>Install</code>. If Play Protect warns you, choose <code>Install anyway</code>.`,
-    dlSub: "Download from MediaFire or get it on itch.io.",
+    s3t: "Install and play", s3p: `Open <code>{file}</code> and tap <code>Install</code>. If Play Protect warns you, choose <code>Install anyway</code>.`,
     ctaItch: "Get it on itch.io",
     version: "Version", date: "Date", requires: "Requires",
     androidReq: v => `Android ${v} or later`,
@@ -331,38 +317,18 @@ const T = {
     q1: "Is it safe to install?", a1: "It's the original game, adapted to run on modern Android, plus a few optional extras. Always download it from the links on this page.",
     q2: "Will I lose my progress if I uninstall?", a2: "Yes, progress is stored on your phone. Before uninstalling, use <b>Export save</b> in the Coins &amp; saves manager and import it again afterwards.",
     q3: "Does it work on iPhone?", a3: "No. This recomp is Android only.",
-    q4: "What about Teeny Titans 2?", a4: "It's already in development and coming very soon. It will get the same treatment: fixed to open and run on modern Android, with the original game kept intact. The download will appear right here on this page.",
-    l13a: "Changed how the battle speed button behaves.",
-    l13b: "Resized the debug menu text and boxes.",
-    l13c: "Adjusted and resized assets in the tower and shops that weren't supported yet.",
-    l12a: "Cheat menu: new battle speed options (x2 and x3) that don't affect speed on the map.",
-    l12b: "Enabled the team bonus feature, which was disabled in the original game.",
-    l11a: "Fixed slowdowns in the shop animations.",
-    l11b: "Added a cheat menu: unlock all figures, unlock all teleports and a +200 coins button.",
-    l11c: "Added a coins &amp; saves manager.",
-    l11d: "Added support for foldables and tablets, so images are no longer distorted.",
-    l11e: "Fixed several asset bugs (wrong colours and sizes).",
-    l10a: "First public release.",
-    l10b: "Fixed the black screen and startup crash on modern Android.",
+    q4: "Can I install both games?", a4: "Yes. Teeny Titans and Teeny Titans 2 are separate apps, so you can have both installed at the same time.",
     disc: "Unofficial, non-profit fan project made to preserve a game that is no longer available. Not affiliated with Warner Bros., Cartoon Network or Turner. Teeny Titans, Teen Titans Go! and all characters are trademarks of their respective owners.",
     madeBy: "Made by",
     locale: "en-GB"
   },
   pt: {
     pill: "Projeto de preservação",
-    lead: "O jogo de colecionar e lutar com figuras que desapareceu da Play Store, recompilado para voltar a abrir e a jogar-se em telemóveis Android atuais.",
     ctaHero: "Descarregar APK",
     size: "Tamanho", arch: "Arquitetura",
     aboutTitle: "O que é",
-    aboutSub: "A versão original (1.2.7) foi feita para Android de há quase uma década. Em telemóveis atuais abre com ecrã preto e fecha logo. Este projeto adapta o jogo original aos sistemas de hoje.",
-    f1t: "Corre em Android atual", f1p: "Adaptado às versões recentes do Android e a processadores de 64 bits, sem ecrã preto ao arrancar.",
-    f2t: "Bónus de equipa ativado", f2p: "A funcionalidade de bónus de equipa, desativada no jogo original, está agora ligada.",
-    f3t: "Funciona offline", f3p: "Não depende de servidores que já foram desligados.",
-    f4t: "Dobráveis e tablets", f4p: "Suporte para telemóveis dobráveis e tablets, sem imagens esticadas ou distorcidas.",
-    f5t: "Menu de batota", f5p: "Desbloqueia todos os bonecos e teleportes, ganha +200 moedas ou acelera as batalhas x2 ou x3 sem mudar a velocidade no mapa.",
-    f6t: "Gestor de moedas e saves", f6p: "Muda as moedas, exporta o teu save, importa o de outra pessoa ou repõe um backup.",
     savesTitle: "Moedas e saves",
-    savesSub: "Gere as moedas e os saves diretamente a partir do ecrã principal, sem abrir o jogo.",
+    savesSub: "Nos dois jogos, podes gerir as moedas e os saves diretamente a partir do ecrã principal, sem abrir o jogo.",
     img1: "Mantém o ícone do jogo pressionado até aparecer a lista de opções e carrega em <b>Coins &amp; saves</b>.",
     img2: "Abre o gestor: define as moedas, exporta ou importa um save, ou repõe um backup. O jogo é fechado e o save atual é guardado em backup antes de cada alteração.",
     img1alt: "Menu do ícone do jogo com a opção Coins & saves",
@@ -371,8 +337,7 @@ const T = {
     installSub: "Se tiveres a versão antiga instalada, desinstala-a primeiro.",
     s1t: "Descarrega o APK", s1p: "Carrega no botão de download. Na página do MediaFire, carrega no botão azul <code>Download</code>.",
     s2t: "Permite fontes desconhecidas", s2p: "Quando abrires o ficheiro, o Android pede autorização. Ativa <code>Instalar apps desconhecidas</code> para o browser ou gestor de ficheiros.",
-    s3t: "Instala e joga", s3p: `Abre ${F} e carrega em <code>Instalar</code>. Se o Play Protect avisar, escolhe <code>Instalar mesmo assim</code>.`,
-    dlSub: "Descarrega pelo MediaFire ou no itch.io.",
+    s3t: "Instala e joga", s3p: `Abre <code>{file}</code> e carrega em <code>Instalar</code>. Se o Play Protect avisar, escolhe <code>Instalar mesmo assim</code>.`,
     ctaItch: "Disponível no itch.io",
     version: "Versão", date: "Data", requires: "Requer",
     androidReq: v => `Android ${v} ou superior`,
@@ -388,65 +353,155 @@ const T = {
     q1: "É seguro instalar?", a1: "É o jogo original, adaptado para correr em Android atual, com alguns extras opcionais. Descarrega sempre pelos links desta página.",
     q2: "Perco o progresso se desinstalar?", a2: "Sim, o progresso fica guardado no telemóvel. Antes de desinstalar, usa <b>Export save</b> no gestor de moedas e saves e importa-o outra vez depois.",
     q3: "Funciona no iPhone?", a3: "Não. Este recomp é só para Android.",
-    q4: "E o Teeny Titans 2?", a4: "Já está em desenvolvimento e sai muito em breve. Vai ter o mesmo tratamento: corrigido para abrir e correr em Android atual, com o jogo original intacto. O download vai aparecer aqui mesmo nesta página.",
-    l13a: "Mudada a forma como o botão de acelerar as batalhas se comporta.",
-    l13b: "Redimensionados os textos e as caixas do menu de debug.",
-    l13c: "Ajustados e redimensionados assets na torre e nas lojas que ainda não tinham suporte.",
-    l12a: "Menu de batota: novas opções para acelerar as batalhas (x2 e x3) sem afetar a velocidade no mapa.",
-    l12b: "Ativada a funcionalidade de bónus de equipa, que estava desativada no jogo original.",
-    l11a: "Corrigida a lentidão nas animações da loja.",
-    l11b: "Adicionado menu de batota: desbloquear todos os bonecos, desbloquear todos os teleportes e botão de +200 moedas.",
-    l11c: "Adicionado gestor de moedas e saves.",
-    l11d: "Adicionada compatibilidade com dobráveis e tablets, para as imagens não ficarem distorcidas.",
-    l11e: "Corrigidos vários bugs de assets (cores e tamanhos errados).",
-    l10a: "Primeira versão pública.",
-    l10b: "Corrigido o ecrã preto e o crash ao arrancar em Android atual.",
+    q4: "Posso instalar os dois jogos?", a4: "Sim. O Teeny Titans e o Teeny Titans 2 são apps separadas, por isso podes ter os dois instalados ao mesmo tempo.",
     disc: "Projeto não oficial feito por fãs, sem fins lucrativos, para preservar um jogo que deixou de estar disponível. Sem qualquer ligação à Warner Bros., Cartoon Network ou Turner. Teeny Titans, Teen Titans Go! e as personagens são marcas dos respetivos donos.",
     madeBy: "Feito por",
     locale: "pt-PT"
   }
 };
 
+
+const GT = {
+  tt1: {
+    en: {
+      lead: "The figure-collecting battle game that vanished from the Play Store, recompiled so it opens and plays again on modern Android phones.",
+      aboutSub: "The original release (1.2.7) was built for Android from almost a decade ago. On current phones it shows a black screen and closes right away. This project adapts the original game to today's systems.",
+      dlSub: "Download from MediaFire or get it on itch.io.",
+      features: [
+        ["Runs on modern Android", "Adapted to recent Android versions and 64-bit processors, with no more black screen on startup."],
+        ["Team bonus unlocked", "The team bonus feature, disabled in the original game, is now turned on."],
+        ["Works offline", "No reliance on servers that were shut down long ago."],
+        ["Foldables & tablets", "Proper support for foldable phones and tablets, with no stretched or distorted images."],
+        ["Cheat menu", "Unlock every figure and teleport, grab +200 coins, or speed up battles x2 or x3 without changing speed on the map."],
+        ["Coins & saves manager", "Change your coins, export your save, import someone else's or restore a backup."]
+      ],
+      log: [
+        ["v1.3","2026-11-15",["Changed how the battle speed button behaves.","Resized the debug menu text and boxes.","Adjusted and resized assets in the tower and shops that weren't supported yet."]],
+        ["v1.2","2026-11-14",["Cheat menu: new battle speed options (x2 and x3) that don't affect speed on the map.","Enabled the team bonus feature, which was disabled in the original game."]],
+        ["v1.1","2026-11-12",["Fixed slowdowns in the shop animations.","Added a cheat menu: unlock all figures, unlock all teleports and a +200 coins button.","Added a coins &amp; saves manager.","Added support for foldables and tablets, so images are no longer distorted.","Fixed several asset bugs (wrong colours and sizes)."]],
+        ["v1.0","2026-11-11",["First public release.","Fixed the black screen and startup crash on modern Android."]]
+      ]
+    },
+    pt: {
+      lead: "O jogo de colecionar e lutar com figuras que desapareceu da Play Store, recompilado para voltar a abrir e a jogar-se em telemóveis Android atuais.",
+      aboutSub: "A versão original (1.2.7) foi feita para Android de há quase uma década. Em telemóveis atuais abre com ecrã preto e fecha logo. Este projeto adapta o jogo original aos sistemas de hoje.",
+      dlSub: "Descarrega pelo MediaFire ou no itch.io.",
+      features: [
+        ["Corre em Android atual", "Adaptado às versões recentes do Android e a processadores de 64 bits, sem ecrã preto ao arrancar."],
+        ["Bónus de equipa ativado", "A funcionalidade de bónus de equipa, desativada no jogo original, está agora ligada."],
+        ["Funciona offline", "Não depende de servidores que já foram desligados."],
+        ["Dobráveis e tablets", "Suporte para telemóveis dobráveis e tablets, sem imagens esticadas ou distorcidas."],
+        ["Menu de batota", "Desbloqueia todos os bonecos e teleportes, ganha +200 moedas ou acelera as batalhas x2 ou x3 sem mudar a velocidade no mapa."],
+        ["Gestor de moedas e saves", "Muda as moedas, exporta o teu save, importa o de outra pessoa ou repõe um backup."]
+      ],
+      log: [
+        ["v1.3","2026-11-15",["Mudada a forma como o botão de acelerar as batalhas se comporta.","Redimensionados os textos e as caixas do menu de debug.","Ajustados e redimensionados assets na torre e nas lojas que ainda não tinham suporte."]],
+        ["v1.2","2026-11-14",["Menu de batota: novas opções para acelerar as batalhas (x2 e x3) sem afetar a velocidade no mapa.","Ativada a funcionalidade de bónus de equipa, que estava desativada no jogo original."]],
+        ["v1.1","2026-11-12",["Corrigida a lentidão nas animações da loja.","Adicionado menu de batota: desbloquear todos os bonecos, desbloquear todos os teleportes e botão de +200 moedas.","Adicionado gestor de moedas e saves.","Adicionada compatibilidade com dobráveis e tablets, para as imagens não ficarem distorcidas.","Corrigidos vários bugs de assets (cores e tamanhos errados)."]],
+        ["v1.0","2026-11-11",["Primeira versão pública.","Corrigido o ecrã preto e o crash ao arrancar em Android atual."]]
+      ]
+    }
+  },
+  tt2: {
+    en: {
+      lead: "The sequel is back too: Teeny Titans 2, recompiled to open and play again on modern Android phones, with the same extras as the first game.",
+      aboutSub: "Like the first game, Teeny Titans 2 was built for older Android versions and no longer runs on current phones. This recomp adapts it to today's systems and brings over the extras from Teeny Titans Recomp.",
+      dlSub: "Download from MediaFire. The itch.io page is coming soon.",
+      features: [
+        ["Runs on modern Android", "Adapted to recent Android versions and 64-bit processors."],
+        ["Riddler's shop is free", "The shop that was paid in the original game is now free to use."],
+        ["Works offline", "No reliance on servers that were shut down long ago."],
+        ["Foldables & tablets", "Proper support for foldable phones and tablets, with no stretched or distorted images."],
+        ["Cheat menu", "Cheats built in, including battle speed options to speed up fights."],
+        ["Coins & saves manager", "Change your coins, export your save, import someone else's or restore a backup."]
+      ],
+      log: [
+        ["v1.0","2026-12-07",["First public release.","Runs on modern Android.","Cheat menu with battle speed options.","Coins &amp; saves manager.","Support for foldables and tablets.","The Riddler's shop, paid in the original game, is now free."]]
+      ]
+    },
+    pt: {
+      lead: "A sequela também voltou: o Teeny Titans 2, recompilado para voltar a abrir e a jogar-se em telemóveis Android atuais, com os mesmos extras do primeiro jogo.",
+      aboutSub: "Tal como o primeiro, o Teeny Titans 2 foi feito para versões antigas do Android e já não corre nos telemóveis atuais. Este recomp adapta-o aos sistemas de hoje e traz os extras do Teeny Titans Recomp.",
+      dlSub: "Descarrega pelo MediaFire. A página no itch.io chega em breve.",
+      features: [
+        ["Corre em Android atual", "Adaptado às versões recentes do Android e a processadores de 64 bits."],
+        ["Loja do Charada gratuita", "A loja que era paga no jogo original é agora gratuita."],
+        ["Funciona offline", "Não depende de servidores que já foram desligados."],
+        ["Dobráveis e tablets", "Suporte para telemóveis dobráveis e tablets, sem imagens esticadas ou distorcidas."],
+        ["Menu de batota", "Batotas incluídas, com opções para acelerar as batalhas."],
+        ["Gestor de moedas e saves", "Muda as moedas, exporta o teu save, importa o de outra pessoa ou repõe um backup."]
+      ],
+      log: [
+        ["v1.0","2026-12-07",["Primeira versão pública.","Corre em Android atual.","Menu de batota com opções para acelerar as batalhas.","Gestor de moedas e saves.","Suporte para dobráveis e tablets.","A loja do Charada, que era paga no jogo original, é agora gratuita."]]
+      ]
+    }
+  }
+};
+
 const $ = id => document.getElementById(id);
 const sw = $("lang");
+const gs = $("games");
 let current = "en";
+let game = "tt1";
+
+function render(){
+  const t = T[current], g = GAMES[game], gt = GT[game][current];
+  document.documentElement.lang = current;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = (t[el.dataset.i18n] || "").replace(/\{file\}/g, g.fileName); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t[el.dataset.i18nAlt]; });
+  document.querySelectorAll("[data-g]").forEach(el => { el.innerHTML = gt[el.dataset.g]; });
+  const fmt = d => new Date(d).toLocaleDateString(t.locale,{day:"numeric",month:"long",year:"numeric"});
+
+  $("h1-name").textContent = g.name;
+  $("pill").textContent = `${t.pill} · ${g.version}`;
+  $("meta-android").textContent = g.minAndroid + "+";
+  $("meta-size").textContent = g.size;
+  $("meta-arch").textContent = g.arch;
+  $("dl-version").textContent = g.version;
+  $("dl-size").textContent = g.size;
+  $("dl-date").textContent = fmt(g.date);
+  $("dl-android").textContent = t.androidReq(g.minAndroid);
+  $("btn-dl").href = g.mediafire;
+  $("btn-itch").href = g.itch || "#";
+  $("btn-itch").classList.toggle("hidden", !g.itch);
+
+  $("features").innerHTML = gt.features.map(([h,p]) => `<div class="feat"><h3>${h}</h3><p>${p}</p></div>`).join("");
+  $("log-game").textContent = "· " + g.name;
+  $("log").innerHTML = gt.log.map(([v,d,items]) =>
+    `<span class="v">${v}</span><span class="d">${fmt(d)}</span><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`).join("");
+
+  sw.dataset.lang = current;
+  sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.set === current));
+  gs.querySelectorAll("button").forEach(b => { const on = b.dataset.game === game; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+}
 
 function setLang(lang){
   current = T[lang] ? lang : "en";
-  const t = T[current];
-  document.documentElement.lang = current;
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t[el.dataset.i18n]; });
-  document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t[el.dataset.i18nAlt]; });
-  const fmt = d => new Date(d).toLocaleDateString(t.locale,{day:"numeric",month:"long",year:"numeric"});
-  const fmtDate = fmt(CONFIG.date);
-  document.querySelectorAll("[data-date]").forEach(el => { el.textContent = fmt(el.dataset.date); });
-  $("pill").textContent = `${t.pill} · ${CONFIG.version}`;
-  $("dl-date").textContent = fmtDate;
-  $("dl-android").textContent = t.androidReq(CONFIG.minAndroid);
-  sw.dataset.lang = current;
-  sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.set === current));
   try { localStorage.setItem("lang", current); } catch(e){}
+  render();
+}
+function setGame(id, push){
+  game = GAMES[id] ? id : "tt1";
+  if (push) history.replaceState(null, "", game === "tt2" ? "#tt2" : location.pathname + location.search);
+  render();
 }
 
-// static values
-$("meta-android").textContent = CONFIG.minAndroid + "+";
-$("meta-size").textContent = CONFIG.size;
-$("meta-arch").textContent = CONFIG.arch;
-$("dl-version").textContent = CONFIG.version;
-$("dl-size").textContent = CONFIG.size;
-$("btn-dl").href = CONFIG.mediafire;
-$("btn-itch").href = CONFIG.itch;
-$("btn-reddit").href = CONFIG.reddit;
+$("btn-reddit").href = REDDIT;
 
-// switch: click a side, or anywhere to toggle
 sw.addEventListener("click", e => {
   const target = e.target.closest("button");
   setLang(target ? target.dataset.set : (current === "en" ? "pt" : "en"));
 });
+gs.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) setGame(b.dataset.game, true);
+});
 
 let saved = null;
 try { saved = localStorage.getItem("lang"); } catch(e){}
-setLang(saved || "en");
+current = T[saved] ? saved : "en";
+game = location.hash === "#tt2" ? "tt2" : "tt1";
+render();
 </script>
 </body>
 </html>
